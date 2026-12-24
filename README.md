@@ -6,7 +6,7 @@ An internal HR Management System built for **Northwind Labs** (40-person company
 
 ## Quick Start (3 Commands on Mac, Windows & Linux)
 
-Requires **Node.js 20+** and **npm**.
+Requires **Node.js 20+** and **npm** (no pre-existing `.env` file needed; `npm run db:setup` safely generates a local `.env` with `DATABASE_URL` and a cryptographically random `SESSION_SECRET`).
 
 ```bash
 npm install
@@ -16,7 +16,9 @@ npm run dev
 
 Open **http://localhost:3000** in your browser.
 
-> **Optional AI Configuration:** Copy `.env.example` to `.env` (or add one of `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `ANTHROPIC_API_KEY` to `.env`) and restart `npm run dev`. Without an API key, the portal runs normally with AI features clearly marked disabled.
+> **Optional AI Configuration:** Add `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `ANTHROPIC_API_KEY` to `.env` (auto-created by `npm run db:setup`) and restart `npm run dev`. Without an API key, the portal runs normally with AI features clearly marked disabled.
+>
+> **Security Note:** Never commit `.env` or use predictable placeholder secrets in `SESSION_SECRET`. The server refuses to sign or verify sessions if `SESSION_SECRET` is missing, shorter than 32 characters, or matches a known default.
 
 ### Automated Tests
 
@@ -55,8 +57,10 @@ Password for all seeded accounts: **`Northwind2026!`**
    - *Decision*: Leave requests cannot span across December 31 into January 1; employees submit separate requests per calendar year so annual caps and no-carry-forward accounting stay unambiguous.
 6. **Self-Approval & Cancellation**:
    - *Decision*: Managers and HR Admins **cannot approve their own leave**. Employees can cancel `pending` requests anytime, and `approved` requests only before `startDate` (`HR Admin` can cancel any non-final request).
-7. **Self-Editable Profile Fields**:
-   - *Decision*: Non-HR employees may edit only `name`, `phone`, and `location` on their own record; attempting to modify `role`, `managerId`, `joinDate`, `isActive`, or another employee's record is rejected server-side with `403 Forbidden`.
+7. **Self-Editable Profile Fields & Manager Reassignment**:
+   - *Decision*: Non-HR employees may edit only `name`, `phone`, and `location` on their own record; attempting to modify `role`, `managerId`, `joinDate`, `isActive`, or another employee's record is rejected server-side with `403 Forbidden`. HR cannot deactivate or demote a manager while active direct reports remain assigned to them.
+8. **Attendance Marking Scope**:
+   - *Decision*: Employees may mark/update their own attendance for non-future valid dates (`<= today`), Managers may mark for their direct reports, and HR Admins may mark for any active employee. Invalid calendar dates and future dates are rejected (`400`).
 
 ---
 
@@ -65,8 +69,8 @@ Password for all seeded accounts: **`Northwind2026!`**
 | Feature | Plain Rules (Deterministic Code) | Real LLM Call |
 | :--- | :--- | :--- |
 | **Core HRMS & Leave** | All RBAC checks (`src/lib/auth.ts`), leave accrual, weekend/holiday exclusion, overlap detection, balance reservation, and SQLite transactions (`src/lib/leave-engine.ts`). | None |
-| **Policy Assistant** | PDF text extraction via `pdf-parse` and heading-based splitting into `Section N` blocks (`loadPolicySections` in `src/lib/ai.ts`). | Answering employee questions strictly from extracted sections, returning cited sections or `"I don't know"`. |
-| **Resume Screening** | Parsing numbered JD requirements, reading the 5 resumes, and verbatim substring verification (`quoteVerifiedInResume`) confirming quoted lines exist in the source text. | Evaluating each `(resume, requirement)` pair (`Supported` / `Not Supported`) and extracting verbatim supporting quotes. |
+| **Policy Assistant** | PDF text extraction via `pdf-parse` and heading-based splitting (`loadPolicySections` in `src/lib/ai.ts`). | Answering employee questions strictly from extracted sections, returning cited sections or `"I don't know"`. |
+| **Resume Screening** | Parsing JD requirements and reading `.pdf`, `.docx`, `.txt`, and `.md` resumes (`extractDocumentText`), plus verbatim substring verification (`verifyScreeningMatch`) rejecting missing or unverified quotes. | Evaluating each `(resume, requirement)` pair (`Supported` / `Not Supported`) and extracting verbatim supporting quotes. |
 
 ---
 
@@ -76,5 +80,5 @@ To load your own assessment attachments, place them in `data/` and re-run `npm r
 - `data/employees.json` — employee roster
 - `data/holidays.json` — holiday calendar (`YYYY-MM-DD`, `name`)
 - `data/policy.pdf` — HR policy PDF
-- `data/job_description.txt` — role & numbered requirements
-- `data/resumes/*.txt` — candidate resumes
+- `data/job_description.txt` — role & numbered requirements (also supports `.md`, `.pdf`, `.docx`)
+- `data/resumes/*` — candidate resumes (supports `.pdf`, `.docx`, `.txt`, `.md`)

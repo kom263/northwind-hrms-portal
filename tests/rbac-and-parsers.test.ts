@@ -97,8 +97,9 @@ describe("Document Parsers (Plain Rules)", () => {
     expect(sections[0].title).toMatch(/Section 1/i);
   });
 
-  it("loads job description requirements and 5 resumes from data/", () => {
-    const { jobTitle, requirements, resumes } = loadJobDescriptionAndResumes();
+  it("loads job description requirements and 5 resumes from data/", async () => {
+    const { jobTitle, requirements, resumes } =
+      await loadJobDescriptionAndResumes();
     expect(jobTitle).toContain("Senior Full-Stack Engineer");
     expect(requirements).toHaveLength(6);
     expect(resumes).toHaveLength(5);
