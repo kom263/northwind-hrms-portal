@@ -22,7 +22,8 @@ export async function GET(request: Request) {
     searchParams.get("year") || new Date().getUTCFullYear()
   );
   const scope = searchParams.get("scope") || "default";
-  const targetEmployeeId = searchParams.get("employeeId")?.trim() || user.id;
+  const explicitEmployeeId = searchParams.get("employeeId")?.trim() || null;
+  const targetEmployeeId = explicitEmployeeId || user.id;
 
   if (!Number.isInteger(year) || year < 2000 || year > 2100) {
     return jsonError("Invalid year parameter.", 400);
@@ -60,9 +61,11 @@ export async function GET(request: Request) {
     year
   );
 
-  // Scope list of returned leave requests by role
+  // Scope list of returned leave requests by explicit employeeId filter or role
   let requestWhere: Record<string, unknown>;
-  if (scope === "mine") {
+  if (explicitEmployeeId) {
+    requestWhere = { employeeId: targetEmployee.id };
+  } else if (scope === "mine") {
     requestWhere = { employeeId: user.id };
   } else if (user.role === "hr_admin") {
     requestWhere = {};

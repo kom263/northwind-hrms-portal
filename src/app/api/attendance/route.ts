@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { canMarkAttendance, canViewAttendance } from "@/lib/auth";
+import { formatIsoDateUTC } from "@/lib/leave-engine";
 import { markAttendanceSchema } from "@/lib/validation";
 import {
   handleZodError,
@@ -122,6 +123,14 @@ export async function POST(request: Request) {
     if (date < joinIso) {
       return jsonError(
         `Cannot mark attendance before employee's join date (${joinIso}).`,
+        400
+      );
+    }
+
+    const todayIso = formatIsoDateUTC(new Date());
+    if (date > todayIso) {
+      return jsonError(
+        `Cannot mark attendance for a future date (${date}).`,
         400
       );
     }

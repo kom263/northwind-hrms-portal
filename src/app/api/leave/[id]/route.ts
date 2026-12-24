@@ -37,7 +37,7 @@ export async function PATCH(
         where: { id },
         include: {
           employee: {
-            select: { id: true, name: true, managerId: true },
+            select: { id: true, name: true, managerId: true, isActive: true },
           },
         },
       });
@@ -88,6 +88,13 @@ export async function PATCH(
           error:
             "Forbidden: only HR admins or the employee's direct manager can approve or reject this request (self-approval is not allowed).",
           status: 403 as const,
+        };
+      }
+
+      if (action === "approve" && !leave.employee.isActive) {
+        return {
+          error: "Cannot approve a leave request for a deactivated employee.",
+          status: 400 as const,
         };
       }
 

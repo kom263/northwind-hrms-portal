@@ -27,6 +27,7 @@ interface DashboardData {
     halfDay: number;
     unmarked: number;
   };
+  pendingApprovalsCount: number;
   pendingApprovals: Array<{
     id: string;
     type: string;
@@ -221,7 +222,7 @@ function DashboardContent({ user }: { user: ClientUser }) {
             <Clock className="w-4 h-4 text-amber-600" />
           </div>
           <div className="mt-2 text-3xl font-bold text-slate-900">
-            {data.pendingApprovals.length}
+            {data.pendingApprovalsCount}
           </div>
           <p className="text-xs text-slate-500 mt-1">
             {user.role === "employee"

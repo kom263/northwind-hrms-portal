@@ -63,7 +63,6 @@ export async function GET(
       },
       leaveRequests: {
         orderBy: { createdAt: "desc" },
-        take: 20,
       },
     },
   });
@@ -158,6 +157,21 @@ export async function PATCH(
       // Prevent HR from accidentally deactivating themselves
       if (data.isActive === false && id === auth.user.id) {
         return jsonError("You cannot deactivate your own account.", 400);
+      }
+
+      // Require reassigning active direct reports before deactivating or demoting a manager
+      if (data.isActive === false || data.role === "employee") {
+        const activeReportsCount = await prisma.employee.count({
+          where: { managerId: id, isActive: true },
+        });
+        if (activeReportsCount > 0) {
+          return jsonError(
+            `Cannot ${
+              data.isActive === false ? "deactivate" : "demote"
+            } this employee while ${activeReportsCount} active direct report(s) are assigned. Please reassign their manager first.`,
+            400
+          );
+        }
       }
 
       const updated = await prisma.employee.update({

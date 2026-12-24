@@ -23,6 +23,7 @@ interface EmployeeRow {
 
 function EmployeesContent({ user }: { user: ClientUser }) {
   const [employees, setEmployees] = useState<EmployeeRow[]>([]);
+  const [allActiveEmployees, setAllActiveEmployees] = useState<EmployeeRow[]>([]);
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | "true" | "false">("all");
   const [loading, setLoading] = useState(true);
@@ -45,6 +46,19 @@ function EmployeesContent({ user }: { user: ClientUser }) {
   });
 
   const isHR = user.role === "hr_admin";
+
+  const loadActiveChoices = useCallback(async () => {
+    if (!isHR) return;
+    try {
+      const res = await fetch("/api/employees?active=true", {
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setAllActiveEmployees(json.employees || []);
+      }
+    } catch {}
+  }, [isHR]);
 
   const loadEmployees = useCallback(async () => {
     setLoading(true);
@@ -72,6 +86,10 @@ function EmployeesContent({ user }: { user: ClientUser }) {
   useEffect(() => {
     loadEmployees();
   }, [loadEmployees]);
+
+  useEffect(() => {
+    loadActiveChoices();
+  }, [loadActiveChoices]);
 
   function openAddModal() {
     setEditing(null);
@@ -163,7 +181,7 @@ function EmployeesContent({ user }: { user: ClientUser }) {
       }
 
       setModalOpen(false);
-      await loadEmployees();
+      await Promise.all([loadEmployees(), loadActiveChoices()]);
     } catch {
       setError("Network error saving employee.");
     }
@@ -187,12 +205,12 @@ function EmployeesContent({ user }: { user: ClientUser }) {
         json.employee.isActive ? "reactivated" : "deactivated (history preserved)"
       }.`
     );
-    await loadEmployees();
+    await Promise.all([loadEmployees(), loadActiveChoices()]);
   }
 
-  const managerChoices = employees.filter(
-    (e) => e.isActive && (!editing || e.id !== editing.id)
-  );
+  const managerChoices = (
+    allActiveEmployees.length > 0 ? allActiveEmployees : employees
+  ).filter((e) => e.isActive && (!editing || e.id !== editing.id));
 
   return (
     <div className="space-y-6">

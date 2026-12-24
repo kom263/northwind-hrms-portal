@@ -46,30 +46,33 @@ export async function GET() {
     unmarked: Math.max(0, scopedEmployees.length - todayRecords.length),
   };
 
-  // Pending approvals queue scoped by role
+  // Pending approvals queue scoped by role (active employees only)
   const pendingWhere =
     user.role === "hr_admin"
-      ? { status: "pending" }
+      ? { status: "pending", employee: { isActive: true } }
       : user.role === "manager"
       ? {
           status: "pending",
-          employee: { managerId: user.id },
+          employee: { managerId: user.id, isActive: true },
         }
       : {
           status: "pending",
           employeeId: user.id,
         };
 
-  const pendingApprovals = await prisma.leaveRequest.findMany({
-    where: pendingWhere,
-    include: {
-      employee: {
-        select: { id: true, name: true, department: true, title: true },
+  const [pendingApprovalsCount, pendingApprovals] = await Promise.all([
+    prisma.leaveRequest.count({ where: pendingWhere }),
+    prisma.leaveRequest.findMany({
+      where: pendingWhere,
+      include: {
+        employee: {
+          select: { id: true, name: true, department: true, title: true },
+        },
       },
-    },
-    orderBy: { createdAt: "asc" },
-    take: 15,
-  });
+      orderBy: { createdAt: "asc" },
+      take: 15,
+    }),
+  ]);
 
   const myLeaves = await prisma.leaveRequest.findMany({
     where: { employeeId: user.id },
@@ -92,6 +95,7 @@ export async function GET() {
       scopedActive: scopedEmployees.length,
     },
     attendanceToday: attendanceSummary,
+    pendingApprovalsCount,
     pendingApprovals,
     myBalances,
   });
