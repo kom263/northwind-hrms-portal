@@ -188,7 +188,7 @@ export async function POST(request: Request) {
       };
     });
 
-    if ("error" in result) {
+    if ("error" in result && result.error) {
       return jsonError(result.error, result.status);
     }
 

@@ -24,10 +24,11 @@ async function wouldCreateManagerCycle(
   while (cursor) {
     if (visited.has(cursor)) return true;
     visited.add(cursor);
-    const mgr = await prisma.employee.findUnique({
-      where: { id: cursor },
-      select: { managerId: true },
-    });
+    const mgr: { managerId: string | null } | null =
+      await prisma.employee.findUnique({
+        where: { id: cursor },
+        select: { managerId: true },
+      });
     cursor = mgr?.managerId ?? null;
   }
   return false;

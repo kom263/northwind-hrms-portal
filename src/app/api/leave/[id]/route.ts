@@ -110,7 +110,7 @@ export async function PATCH(
       return { updated, status: 200 as const };
     });
 
-    if ("error" in result) {
+    if ("error" in result && result.error) {
       return jsonError(result.error, result.status);
     }
 
