@@ -314,7 +314,7 @@ function DashboardContent({ user }: { user: ClientUser }) {
                         {req.startDate} to {req.endDate}
                       </span>{" "}
                       ({req.workingDays} working day
-                      {req.workingDays === 1 ? "" : "s"}) — {req.reason}
+                      {req.workingDays === 1 ? "" : "s"}) - {req.reason}
                     </div>
                   </div>
 

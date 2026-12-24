@@ -323,7 +323,7 @@ function EmployeesContent({ user }: { user: ClientUser }) {
                       </div>
                     </td>
                     <td className="py-3 px-4 text-xs text-slate-600">
-                      {emp.manager?.name || "—"}
+                      {emp.manager?.name || "-"}
                     </td>
                     <td className="py-3 px-4 text-xs text-slate-600 font-mono">
                       {emp.joinDate}

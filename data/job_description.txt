@@ -1,4 +1,4 @@
-Role: Senior Full-Stack Engineer — Northwind Labs
+Role: Senior Full-Stack Engineer - Northwind Labs
 
 Requirements:
 1. At least 4 years of production experience building web applications with TypeScript and React or Next.js.

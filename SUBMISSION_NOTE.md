@@ -1,4 +1,4 @@
-# Northwind Labs HRMS Portal — One-Page Engineering Note
+# Northwind Labs HRMS Portal - One-Page Engineering Note
 
 ## 1. Decisions Made Where the Brief Was Unclear
 - **Casual leave accrual vs. borrowing**: Credited 1 day on the 1st of each month and capped applications at *earned-to-date* balance rather than allowing negative/borrowed balances against future months.

@@ -122,7 +122,7 @@ function PolicyContent({ aiStatus }: { aiStatus: AiStatusInfo }) {
             placeholder={
               aiStatus.enabled
                 ? "Ask a question about Northwind Labs HR policy..."
-                : "Disabled — add an LLM API key in .env to ask questions"
+                : "Disabled - add an LLM API key in .env to ask questions"
             }
             className="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100"
           />

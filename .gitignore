@@ -25,3 +25,4 @@ prisma/dev.db-journal
 npm-debug.log*
 .DS_Store
 Thumbs.db
+guidelines.txt

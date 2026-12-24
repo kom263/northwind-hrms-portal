@@ -579,7 +579,7 @@ export async function loadJobDescriptionAndResumes(): Promise<{
       const text = await extractDocumentText(fullPath);
       const firstLine =
         text.split(/\r?\n/).find((l) => l.trim().length > 0) ?? fileName;
-      const candidateName = firstLine.split("—")[0].split("|")[0].trim();
+      const candidateName = firstLine.split(" - ")[0].split("|")[0].trim();
       return { fileName, candidateName, text };
     })
   );

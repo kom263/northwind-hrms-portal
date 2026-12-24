@@ -1,4 +1,4 @@
-# Northwind Labs — AI-Powered HRMS Portal
+# Northwind Labs - AI-Powered HRMS Portal
 
 An internal HR Management System built for **Northwind Labs** (40-person company) with strict server-side Role-Based Access Control (RBAC), deterministic leave-balance & holiday calculations, persistent SQLite storage, and LLM-powered Policy Assistant & Resume Screening with graceful no-API-key fallback.
 
@@ -77,8 +77,8 @@ Password for all seeded accounts: **`Northwind2026!`**
 ## Replacing Seed & AI Input Files
 
 To load your own assessment attachments, place them in `data/` and re-run `npm run seed`:
-- `data/employees.json` — employee roster
-- `data/holidays.json` — holiday calendar (`YYYY-MM-DD`, `name`)
-- `data/policy.pdf` — HR policy PDF
-- `data/job_description.txt` — role & numbered requirements (also supports `.md`, `.pdf`, `.docx`)
-- `data/resumes/*` — candidate resumes (supports `.pdf`, `.docx`, `.txt`, `.md`)
+- `data/employees.json` - employee roster
+- `data/holidays.json` - holiday calendar (`YYYY-MM-DD`, `name`)
+- `data/policy.pdf` - HR policy PDF
+- `data/job_description.txt` - role & numbered requirements (also supports `.md`, `.pdf`, `.docx`)
+- `data/resumes/*` - candidate resumes (supports `.pdf`, `.docx`, `.txt`, `.md`)

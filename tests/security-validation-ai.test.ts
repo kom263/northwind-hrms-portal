@@ -113,7 +113,7 @@ describe("Step 2: Genuine ISO Calendar Date Validation", () => {
 
 describe("Step 3: Resume Screening Evidence & Format Verification", () => {
   const resumeText = [
-    "Arjun Mehta — Senior Software Engineer",
+    "Arjun Mehta - Senior Software Engineer",
     "- Architected customer billing dashboards using TypeScript, Next.js, and React across 5+ production releases.",
     "- Wrote 180+ automated unit and integration tests using Vitest and Playwright.",
   ].join("\n");
@@ -181,7 +181,7 @@ describe("Step 3: Resume Screening Evidence & Format Verification", () => {
 
   it("adversarial: rejects verbatim resume quotes that are irrelevant to the requirement", () => {
     const fullResume = [
-      "Diana Lind — Junior Frontend Developer",
+      "Diana Lind - Junior Frontend Developer",
       "Email: diana.lind@example.com | Location: Seattle, WA",
       "B.S. in Computer Science, University of Washington (2024)",
     ].join("\n");
