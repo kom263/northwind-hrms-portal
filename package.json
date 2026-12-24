@@ -9,13 +9,14 @@
     "lint": "next lint",
     "test": "vitest run",
     "seed": "tsx prisma/seed.ts",
-    "db:setup": "prisma db push && tsx prisma/seed.ts"
+    "db:setup": "node scripts/setup-env.mjs && prisma db push && tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.5.0",
     "bcryptjs": "^3.0.2",
     "jose": "^6.0.10",
     "lucide-react": "^0.483.0",
+    "mammoth": "^1.13.1",
     "next": "^15.2.3",
     "pdf-parse": "^1.1.1",
     "react": "^19.0.0",

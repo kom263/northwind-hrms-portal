@@ -24,7 +24,7 @@ export async function GET() {
   }
 
   try {
-    const jd = loadJobDescriptionAndResumes();
+    const jd = await loadJobDescriptionAndResumes();
     jobTitle = jd.jobTitle;
     requirementsCount = jd.requirements.length;
     resumeCount = jd.resumes.length;

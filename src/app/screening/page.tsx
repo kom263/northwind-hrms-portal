@@ -15,6 +15,7 @@ import {
 interface ScreeningMatch {
   requirement: string;
   supported: boolean;
+  status?: "Supported" | "Not Supported" | "Insufficient Evidence";
   quote: string | null;
   quoteVerifiedInResume: boolean;
   explanation: string;
@@ -23,6 +24,7 @@ interface ScreeningMatch {
 interface ScreenedCandidate {
   fileName: string;
   candidateName: string;
+  resumeText?: string;
   matchedCount: number;
   totalRequirements: number;
   matches: ScreeningMatch[];
@@ -203,6 +205,8 @@ function ScreeningContent({
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold shrink-0 ${
                           m.supported
                             ? "bg-emerald-100 text-emerald-800"
+                            : m.status === "Insufficient Evidence"
+                            ? "bg-amber-100 text-amber-800"
                             : "bg-rose-100 text-rose-800"
                         }`}
                       >
@@ -212,7 +216,8 @@ function ScreeningContent({
                           </>
                         ) : (
                           <>
-                            <XCircle className="w-3.5 h-3.5" /> Not Supported
+                            <XCircle className="w-3.5 h-3.5" />{" "}
+                            {m.status || "Not Supported"}
                           </>
                         )}
                       </span>
@@ -244,6 +249,17 @@ function ScreeningContent({
                   </div>
                 ))}
               </div>
+
+              {cand.resumeText && (
+                <details className="border-t border-slate-200 bg-slate-50/70 px-5 py-3 text-xs">
+                  <summary className="cursor-pointer font-semibold text-slate-600 hover:text-slate-900">
+                    View Extracted Resume Text ({cand.fileName})
+                  </summary>
+                  <pre className="mt-2 whitespace-pre-wrap font-mono text-[11px] text-slate-700 bg-white p-3 rounded border border-slate-200 max-h-64 overflow-y-auto">
+                    {cand.resumeText}
+                  </pre>
+                </details>
+              )}
             </div>
           ))}
         </div>
