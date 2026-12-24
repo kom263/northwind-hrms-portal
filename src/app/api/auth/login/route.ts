@@ -37,7 +37,18 @@ export async function POST(request: Request) {
       );
     }
 
-    const token = await signSessionToken(employee.id);
+    let token: string;
+    try {
+      token = await signSessionToken(employee.id);
+    } catch (configErr) {
+      return jsonError(
+        configErr instanceof Error
+          ? configErr.message
+          : "Server session configuration error.",
+        500
+      );
+    }
+
     const response = NextResponse.json({
       user: {
         id: employee.id,
@@ -53,12 +64,16 @@ export async function POST(request: Request) {
       },
     });
 
+    const isHttps =
+      request.headers.get("x-forwarded-proto") === "https" ||
+      request.url.startsWith("https://");
+
     response.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
     });
 
     return response;

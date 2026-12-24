@@ -19,11 +19,28 @@ export interface SessionUser {
   joinDate: string;
 }
 
+const INSECURE_KNOWN_SECRETS = new Set([
+  "northwind-local-dev-session-secret-change-me",
+  "replace-with-a-random-32-char-secret",
+  "changeme",
+  "secret",
+  "default-secret",
+]);
+
+export function validateSessionSecret(rawSecret?: string): string {
+  const secret = rawSecret?.trim() || "";
+  if (!secret || secret.length < 32 || INSECURE_KNOWN_SECRETS.has(secret)) {
+    throw new Error(
+      "SESSION_SECRET must be set to a random, non-default secret of at least 32 characters. Run `npm run db:setup` or generate one with `node -e \"console.log(require('crypto').randomBytes(48).toString('hex'))\"`."
+    );
+  }
+  return secret;
+}
+
 function getJwtSecret(): Uint8Array {
-  const secret =
-    process.env.SESSION_SECRET ||
-    "northwind-local-dev-session-secret-change-me";
-  return new TextEncoder().encode(secret);
+  return new TextEncoder().encode(
+    validateSessionSecret(process.env.SESSION_SECRET)
+  );
 }
 
 export async function signSessionToken(userId: string): Promise<string> {
@@ -37,8 +54,9 @@ export async function signSessionToken(userId: string): Promise<string> {
 export async function verifySessionToken(
   token: string
 ): Promise<{ userId: string } | null> {
+  const secret = getJwtSecret();
   try {
-    const { payload } = await jwtVerify(token, getJwtSecret());
+    const { payload } = await jwtVerify(token, secret);
     if (typeof payload.sub !== "string" || !payload.sub) return null;
     return { userId: payload.sub };
   } catch {

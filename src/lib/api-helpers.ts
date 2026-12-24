@@ -18,11 +18,22 @@ export function handleZodError(err: ZodError) {
 export async function requireActiveSession(): Promise<
   { user: SessionUser } | { response: NextResponse }
 > {
-  const user = await getSessionUser();
-  if (!user) {
+  try {
+    const user = await getSessionUser();
+    if (!user) {
+      return {
+        response: jsonError("Authentication required. Please sign in.", 401),
+      };
+    }
+    return { user };
+  } catch (err) {
     return {
-      response: jsonError("Authentication required. Please sign in.", 401),
+      response: jsonError(
+        err instanceof Error
+          ? err.message
+          : "Server authentication configuration error.",
+        500
+      ),
     };
   }
-  return { user };
 }

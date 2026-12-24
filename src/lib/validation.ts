@@ -1,8 +1,17 @@
 import { z } from "zod";
+import { parseIsoDateUTC } from "@/lib/leave-engine";
 
-const ISO_DATE = z
+export const ISO_DATE = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format");
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format")
+  .refine((val) => {
+    try {
+      parseIsoDateUTC(val);
+      return true;
+    } catch {
+      return false;
+    }
+  }, "Date must be a valid calendar date");
 
 export const loginSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address"),
