@@ -16,6 +16,7 @@ import {
 } from "../src/lib/validation";
 import {
   extractDocumentText,
+  groundPolicyResponse,
   verifyScreeningMatch,
 } from "../src/lib/ai";
 import {
@@ -176,6 +177,64 @@ describe("Step 3: Resume Screening Evidence & Format Verification", () => {
     } finally {
       fs.unlinkSync(tmpFile);
     }
+  });
+
+  it("adversarial: rejects verbatim resume quotes that are irrelevant to the requirement", () => {
+    const fullResume = [
+      "Diana Lind — Junior Frontend Developer",
+      "Email: diana.lind@example.com | Location: Seattle, WA",
+      "B.S. in Computer Science, University of Washington (2024)",
+    ].join("\n");
+
+    const irrelevant = verifyScreeningMatch(
+      "Experience deploying and operating containerized applications on AWS or GCP.",
+      {
+        supported: true,
+        quote: "Email: diana.lind@example.com | Location: Seattle, WA",
+        explanation: "Candidate has a valid email.",
+      },
+      fullResume
+    );
+
+    expect(irrelevant.quoteVerifiedInResume).toBe(true);
+    expect(irrelevant.supported).toBe(false);
+    expect(irrelevant.status).toBe("Insufficient Evidence");
+    expect(irrelevant.quote).toBeNull();
+  });
+
+  it("adversarial: rejects ungrounded policy answers and strips irrelevant section citations", () => {
+    const sections = [
+      {
+        id: "Section 1",
+        title: "Section 1: Work Hours and Hybrid Work Policy",
+        content:
+          "Standard working hours are 9:30 AM to 6:00 PM Monday through Friday. Office-based employees work on-site Tuesday, Wednesday, and Thursday.",
+      },
+      {
+        id: "Section 4",
+        title: "Section 4: Home Office and Travel Expense Reimbursement",
+        content:
+          "New employees receive a one-time $600 USD stipend for ergonomic desk, chair, or monitor purchases within their first 90 days.",
+      },
+    ];
+
+    // Hallucinated outside fact falsely citing Section 1
+    const ungrounded = groundPolicyResponse(
+      "Northwind Labs matches 401(k) contributions up to 6%.",
+      ["Section 1"],
+      sections
+    );
+    expect(ungrounded.answer).toBe("I don't know");
+    expect(ungrounded.citations).toEqual([]);
+
+    // Valid answer with one spurious citation and one genuine citation
+    const partialCite = groundPolicyResponse(
+      "New employees receive a one-time $600 USD stipend for ergonomic desk purchases.",
+      ["Section 1", "Section 4"],
+      sections
+    );
+    expect(partialCite.answer).toContain("$600");
+    expect(partialCite.citations.map((c) => c.sectionId)).toEqual(["Section 4"]);
   });
 });
 

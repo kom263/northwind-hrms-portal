@@ -117,6 +117,22 @@ export async function extractDocumentText(filePath: string): Promise<string> {
   return result.value || "";
 }
 
+async function fetchWithRetry(
+  url: string,
+  init: RequestInit,
+  maxRetries = 2
+): Promise<Response> {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const res = await fetch(url, init);
+    if ((res.status === 429 || res.status === 503) && attempt < maxRetries) {
+      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+      continue;
+    }
+    return res;
+  }
+  return fetch(url, init);
+}
+
 async function callLLM(
   systemPrompt: string,
   userPrompt: string,
@@ -130,7 +146,7 @@ async function callLLM(
   }
 
   if (status.provider === "openai") {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    const res = await fetchWithRetry("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -163,7 +179,7 @@ async function callLLM(
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       status.model
     )}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url, {
+    const res = await fetchWithRetry(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -188,7 +204,7 @@ async function callLLM(
   }
 
   // Anthropic
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
+  const res = await fetchWithRetry("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -284,6 +300,109 @@ export async function loadPolicySections(): Promise<PolicySection[]> {
   return sections;
 }
 
+const STOPWORDS = new Set([
+  "a", "an", "the", "and", "or", "in", "on", "at", "to", "for", "of", "with",
+  "by", "from", "as", "is", "are", "was", "were", "be", "been", "being",
+  "that", "this", "these", "those", "it", "its", "per", "any", "all", "no",
+  "not", "can", "may", "will", "must", "should", "have", "has", "had", "do",
+  "does", "did", "least", "more", "than", "up", "such", "into", "their",
+  "they", "you", "your", "our", "we", "strong", "proven", "hands",
+  "experience", "years", "year", "using", "building", "small", "team",
+  "employees", "employee", "northwind", "labs", "company", "policy",
+]);
+
+const TECH_SYNONYM_GROUPS = [
+  ["typescript", "ts"],
+  ["javascript", "js"],
+  ["react", "reactjs", "next", "nextjs", "next.js"],
+  ["node", "nodejs", "node.js", "express"],
+  ["python", "fastapi", "django", "flask"],
+  ["relational", "database", "databases", "sql", "postgres", "postgresql", "sqlite", "mysql", "prisma"],
+  ["automated", "test", "tests", "testing", "suite", "suites", "unit", "integration", "vitest", "jest", "pytest", "playwright", "cypress"],
+  ["llm", "llms", "ai", "openai", "gemini", "anthropic", "claude", "gpt", "api", "apis"],
+  ["mentor", "mentored", "mentoring", "lead", "led", "leadership", "architecture", "architect", "architected", "squad", "reviews", "junior"],
+  ["containerized", "container", "containers", "docker", "dockerized", "kubernetes", "k8s", "eks", "ecs", "aws", "gcp", "cloud", "terraform"],
+];
+
+function extractMeaningfulTokens(text: string, expandSynonyms = false): Set<string> {
+  const raw = text
+    .toLowerCase()
+    .split(/[^a-z0-9.]+/)
+    .map((t) => t.replace(/^\.+|\.+$/g, ""))
+    .filter((t) => t.length > 0 && !STOPWORDS.has(t));
+
+  const tokens = new Set<string>();
+  for (const t of raw) {
+    if (t.length >= 2 || /^\d$/.test(t)) {
+      tokens.add(t);
+    }
+  }
+
+  if (expandSynonyms) {
+    for (const group of TECH_SYNONYM_GROUPS) {
+      if (group.some((term) => tokens.has(term))) {
+        for (const term of group) tokens.add(term);
+      }
+    }
+  }
+  return tokens;
+}
+
+/**
+ * Verifies that cited policy sections actually share substantive overlap with
+ * the generated answer. Rejects ungrounded/off-section answers back to "I don't know".
+ */
+export function groundPolicyResponse(
+  rawAnswer: string,
+  citedRefs: string[],
+  sections: PolicySection[]
+): {
+  answer: string;
+  citations: Array<{ sectionId: string; title: string; excerpt: string }>;
+} {
+  const answerText = rawAnswer.trim() || "I don't know";
+  const isUnknown = /^i don['’]t know\.?$/i.test(answerText);
+  if (isUnknown) {
+    return { answer: "I don't know", citations: [] };
+  }
+
+  const answerTokens = extractMeaningfulTokens(answerText, false);
+  const minOverlap = answerTokens.size <= 3 ? 1 : 2;
+  const seenIds = new Set<string>();
+  const citations: Array<{ sectionId: string; title: string; excerpt: string }> =
+    [];
+
+  for (const ref of citedRefs) {
+    const found = sections.find(
+      (s) =>
+        s.id.toLowerCase() === ref.trim().toLowerCase() ||
+        s.title.toLowerCase().includes(ref.trim().toLowerCase())
+    );
+    if (!found || seenIds.has(found.id)) continue;
+
+    const sectionTokens = extractMeaningfulTokens(found.content, false);
+    let overlap = 0;
+    for (const tok of answerTokens) {
+      if (sectionTokens.has(tok)) overlap += 1;
+    }
+
+    if (overlap >= minOverlap) {
+      seenIds.add(found.id);
+      citations.push({
+        sectionId: found.id,
+        title: found.title,
+        excerpt: found.content.slice(0, 320),
+      });
+    }
+  }
+
+  if (citations.length === 0) {
+    return { answer: "I don't know", citations: [] };
+  }
+
+  return { answer: answerText, citations };
+}
+
 /**
  * Answers an employee question strictly from the attached policy PDF.
  */
@@ -313,33 +432,15 @@ export async function askPolicyAssistant(
     citedSections?: string[];
   }>(llmRes.text);
 
-  const answerText = (parsed.answer ?? "").trim() || "I don't know";
-  const isUnknown = /^i don['’]t know\.?$/i.test(answerText);
-
-  const citations = isUnknown
-    ? []
-    : (parsed.citedSections ?? [])
-        .map((ref) => {
-          const found = sections.find(
-            (s) =>
-              s.id.toLowerCase() === ref.trim().toLowerCase() ||
-              s.title.toLowerCase().includes(ref.trim().toLowerCase())
-          );
-          if (!found) return null;
-          return {
-            sectionId: found.id,
-            title: found.title,
-            excerpt: found.content.slice(0, 320),
-          };
-        })
-        .filter(
-          (c): c is { sectionId: string; title: string; excerpt: string } =>
-            c !== null
-        );
+  const grounded = groundPolicyResponse(
+    parsed.answer ?? "",
+    parsed.citedSections ?? [],
+    sections
+  );
 
   return {
-    answer: isUnknown ? "I don't know" : answerText,
-    citations,
+    answer: grounded.answer,
+    citations: grounded.citations,
     usedLLM: true,
     provider: llmRes.provider,
     model: llmRes.model,
@@ -350,13 +451,24 @@ export function normalizeWhitespace(s: string): string {
   return s.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
+export function isQuoteRelevantToRequirement(
+  requirement: string,
+  quote: string
+): boolean {
+  const reqTokens = extractMeaningfulTokens(requirement, true);
+  const quoteTokens = extractMeaningfulTokens(quote, true);
+  for (const tok of reqTokens) {
+    if (quoteTokens.has(tok)) return true;
+  }
+  return false;
+}
+
 /**
  * Deterministic verification safeguard for LLM resume screening output:
  * - A requirement is Supported ONLY if `llmMatch.supported === true`,
- *   a non-empty `quote` is provided, AND `quote` exists verbatim
- *   (whitespace-normalized) in the extracted resume text.
- * - Missing or unverified quotes are reclassified to `supported: false`
- *   with status `"Insufficient Evidence"`.
+ *   a non-empty `quote` is provided, `quote` exists verbatim
+ *   (whitespace-normalized) in the extracted resume text, AND
+ *   the quote has keyword/domain relevance to that specific requirement.
  */
 export function verifyScreeningMatch(
   requirement: string,
@@ -376,9 +488,17 @@ export function verifyScreeningMatch(
     rawQuote!.length >= 6 &&
     normalizedResume.includes(normalizeWhitespace(rawQuote!));
 
+  const quoteRelevant =
+    rawQuote !== null &&
+    quoteVerifiedInResume &&
+    isQuoteRelevantToRequirement(requirement, rawQuote);
+
   const llmClaimedSupported = llmMatch?.supported === true;
   const isSupported =
-    llmClaimedSupported && rawQuote !== null && quoteVerifiedInResume === true;
+    llmClaimedSupported &&
+    rawQuote !== null &&
+    quoteVerifiedInResume === true &&
+    quoteRelevant === true;
 
   let status: ScreeningStatus;
   let explanation = llmMatch?.explanation?.trim() || "";
@@ -387,8 +507,9 @@ export function verifyScreeningMatch(
     status = "Supported";
   } else if (llmClaimedSupported) {
     status = "Insufficient Evidence";
-    explanation =
-      "Rejected unverified claim: supporting quotation was missing or did not appear verbatim in the resume text.";
+    explanation = quoteVerifiedInResume
+      ? "Rejected irrelevant quotation: quoted text exists in the resume but does not support this specific requirement."
+      : "Rejected unverified claim: supporting quotation was missing or did not appear verbatim in the resume text.";
   } else {
     status = "Not Supported";
   }
@@ -397,7 +518,7 @@ export function verifyScreeningMatch(
     requirement,
     supported: isSupported,
     status,
-    quote: quoteVerifiedInResume ? rawQuote : null,
+    quote: quoteVerifiedInResume && quoteRelevant ? rawQuote : null,
     quoteVerifiedInResume,
     explanation,
   };
