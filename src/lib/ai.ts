@@ -70,7 +70,7 @@ export function getAiStatus(): AiStatus {
     return {
       enabled: true,
       provider: "gemini",
-      model: process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash",
+      model: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
     };
   }
   if (process.env.ANTHROPIC_API_KEY?.trim()) {
