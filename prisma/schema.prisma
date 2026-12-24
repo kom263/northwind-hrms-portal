@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id           String   @id @default(cuid())
+  employeeCode String   @unique
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("employee") // "hr_admin" | "manager" | "employee"
+  department   String
+  title        String
+  phone        String?
+  location     String?
+  joinDate     DateTime
+  isActive     Boolean  @default(true)
+  managerId    String?
+  manager      Employee?  @relation("TeamHierarchy", fields: [managerId], references: [id])
+  reports      Employee[] @relation("TeamHierarchy")
+
+  attendanceRecords Attendance[]   @relation("EmployeeAttendance")
+  markedAttendance  Attendance[]   @relation("AttendanceMarker")
+  leaveRequests     LeaveRequest[] @relation("EmployeeLeaves")
+  reviewedLeaves    LeaveRequest[] @relation("LeaveReviewer")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Holiday {
+  id   String   @id @default(cuid())
+  date String   @unique // YYYY-MM-DD
+  name String
+}
+
+model Attendance {
+  id         String   @id @default(cuid())
+  employeeId String
+  employee   Employee @relation("EmployeeAttendance", fields: [employeeId], references: [id])
+  date       String   // YYYY-MM-DD
+  status     String   // "present" | "absent" | "half-day"
+  note       String?
+  markedById String?
+  markedBy   Employee? @relation("AttendanceMarker", fields: [markedById], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([employeeId, date])
+  @@index([date])
+}
+
+model LeaveRequest {
+  id           String    @id @default(cuid())
+  employeeId   String
+  employee     Employee  @relation("EmployeeLeaves", fields: [employeeId], references: [id])
+  type         String    // "casual" | "sick"
+  startDate    String    // YYYY-MM-DD
+  endDate      String    // YYYY-MM-DD
+  workingDays  Int
+  reason       String
+  status       String    @default("pending") // "pending" | "approved" | "rejected" | "cancelled"
+  reviewNote   String?
+  reviewedById String?
+  reviewedBy   Employee? @relation("LeaveReviewer", fields: [reviewedById], references: [id])
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([employeeId, status])
+}

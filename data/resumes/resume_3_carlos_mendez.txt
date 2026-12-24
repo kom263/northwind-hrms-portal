@@ -1,0 +1,18 @@
+Carlos Mendez — Full-Stack Product Engineer
+Email: carlos.m@example.com | Location: Austin, TX
+
+Summary:
+Product-minded engineer with 4.5 years building React and Node.js applications.
+
+Experience:
+Full-Stack Engineer, BrightCart (2022–Present)
+- Built checkout and merchant inventory workflows with 4.5 years of TypeScript and React production experience.
+- Developed Node.js Express APIs and PostgreSQL schemas for order management.
+- Integrated Google Gemini API to generate product catalog summaries and categorize merchant SKUs.
+- Added Jest unit tests for pricing calculation modules.
+
+Frontend Developer, PixelWave (2021–2022)
+- Delivered responsive marketing and dashboard interfaces in React.
+
+Note:
+- Worked as an individual contributor; has not mentored engineers or owned cloud infrastructure deployments on AWS or GCP.

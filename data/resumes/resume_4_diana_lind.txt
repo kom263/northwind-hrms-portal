@@ -1,0 +1,14 @@
+Diana Lind — Junior Frontend Developer
+Email: diana.lind@example.com | Location: Seattle, WA
+
+Summary:
+Frontend engineer with 2 years of experience building accessible web interfaces.
+
+Experience:
+Frontend Developer, CivicPortal (2024–Present)
+- Implemented UI components in React and TypeScript for municipal service portals.
+- Wrote Cypress end-to-end tests and React Testing Library unit tests for form validation.
+- Collaborated with backend teams consuming REST endpoints.
+
+Education:
+B.S. in Computer Science, University of Washington (2024)

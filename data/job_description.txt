@@ -1,0 +1,9 @@
+Role: Senior Full-Stack Engineer — Northwind Labs
+
+Requirements:
+1. At least 4 years of production experience building web applications with TypeScript and React or Next.js.
+2. Strong backend API design experience with Node.js or Python and relational databases such as PostgreSQL or SQLite.
+3. Hands-on experience designing and implementing automated test suites (unit and integration tests).
+4. Experience integrating LLM APIs (OpenAI, Gemini, or Anthropic) into user-facing product features.
+5. Proven ability to mentor junior engineers or lead technical architecture in a small team.
+6. Experience deploying and operating containerized applications on AWS or GCP.

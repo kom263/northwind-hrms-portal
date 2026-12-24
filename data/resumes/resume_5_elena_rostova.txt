@@ -1,0 +1,15 @@
+Elena Rostova — Staff AI & Platform Engineer
+Email: elena.rostova@example.com | Location: Boston, MA
+
+Summary:
+Full-stack and AI platform engineer with 7 years of experience across TypeScript, Python, and cloud infrastructure.
+
+Experience:
+Staff Engineer, VerveAI (2023–Present)
+- Led a 5-engineer squad building an internal knowledge assistant in Next.js, TypeScript, and Python FastAPI with PostgreSQL.
+- Built multi-provider LLM orchestration integrating Anthropic Claude and OpenAI APIs with strict citation checks.
+- Mentored engineers across two product squads and ran bi-weekly technical design reviews.
+- Operated containerized workloads on AWS EKS and GCP Cloud Run with CI/CD pipelines.
+
+Senior Engineer, MetroGrid (2019–2023)
+- Maintained comprehensive pytest and Vitest automated test suites covering billing and scheduling logic.

@@ -1,0 +1,16 @@
+Beatrice Holloway — Backend Systems Engineer
+Email: beatrice.h@example.com | Location: New York, NY
+
+Summary:
+Backend-focused engineer specializing in high-throughput Python services and data pipelines.
+
+Experience:
+Senior Backend Engineer, DataStream Corp (2021–Present)
+- Designed and maintained FastAPI and Django REST services in Python connected to PostgreSQL and SQLite test fixtures.
+- Maintained a 90% coverage automated integration test suite in pytest running on every pull request.
+- Deployed Dockerized services on GCP Cloud Run and managed Kubernetes clusters.
+- Led the backend architecture migration from a monolith to modular services for a 6-person team.
+
+Note:
+- Primarily backend focused; has built internal admin forms in vanilla JavaScript but has no production TypeScript or React experience.
+- No direct production experience integrating external LLM APIs.

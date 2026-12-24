@@ -1,0 +1,100 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 1889 >>
+stream
+BT
+/F1 10 Tf
+50 750 Td
+14 TL
+(NORTHWIND LABS EMPLOYEE HANDBOOK & HR POLICY) Tj
+T* (Effective Date: January 1, 2026 | Version 2.4) Tj
+T* () Tj
+T* (Section 1: Work Hours and Hybrid Work Policy) Tj
+T* (1.1 Core Hours: Standard working hours are 9:30 AM to 6:00 PM local time, Monday through Friday.) Tj
+T* (1.2 Hybrid Schedule: Office-based employees work on-site Tuesday, Wednesday, and Thursday.) Tj
+T* (    Mondays and Fridays are designated flexible remote workdays.) Tj
+T* (1.3 Remote-First Roles: Designated remote employees may work from their approved home location) Tj
+T* (    within the United States, with mandatory overlap from 11:00 AM to 3:00 PM EST.) Tj
+T* () Tj
+T* (Section 2: Leave and Time Off Policy) Tj
+T* (2.1 Casual Leave: Full-time employees receive 12 days of Casual Leave per calendar year,) Tj
+T* (    credited at 1 day per month. Unused Casual Leave does not carry forward to the next year.) Tj
+T* (2.2 Sick Leave: Full-time employees receive 8 days of Sick Leave credited on January 1 each year.) Tj
+T* (    Unused Sick Leave does not carry forward. A medical note is required for 3 or more) Tj
+T* (    consecutive sick days.) Tj
+T* (2.3 Weekends and Company Holidays: Saturdays, Sundays, and official Northwind Labs holidays) Tj
+T* (    do not count against an employee's Casual or Sick Leave balance.) Tj
+T* (2.4 Mid-Year Joiners: Employees who join mid-year receive pro-rated Casual and Sick Leave) Tj
+T* (    balances based on their remaining months in the calendar year.) Tj
+T* (2.5 Overlapping & Pending Requests: Leave requests cannot overlap existing pending or approved) Tj
+T* (    requests. Pending requests reserve days until approved, rejected, or cancelled.) Tj
+T* (2.6 Bereavement Leave: Employees are eligible for up to 5 paid days of bereavement leave) Tj
+T* (    following the loss of an immediate family member, subject to HR notification.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 1860 >>
+stream
+BT
+/F1 10 Tf
+50 750 Td
+14 TL
+(Section 3: Attendance and Punctuality) Tj
+T* (3.1 Daily Status: Attendance is recorded daily as Present, Absent, or Half-Day.) Tj
+T* (3.2 Half-Day Policy: Working fewer than 4.5 hours on a scheduled workday is logged as Half-Day.) Tj
+T* (3.3 Unplanned Absences: Employees unable to work must notify their direct manager before) Tj
+T* (    10:00 AM local time via Slack or the HRMS Portal.) Tj
+T* () Tj
+T* (Section 4: Home Office and Travel Expense Reimbursement) Tj
+T* (4.1 Home Office Stipend: New employees receive a one-time $600 USD stipend for ergonomic) Tj
+T* (    desk, chair, or monitor purchases within their first 90 days.) Tj
+T* (4.2 Monthly Internet Allowance: Remote and hybrid employees may expense up to $60 USD per) Tj
+T* (    month for home internet service with a valid receipt submitted by the 5th of the next month.) Tj
+T* (4.3 Business Travel Meals: Meal expenses during approved business travel are reimbursed up to) Tj
+T* (    $75 USD per day; alcohol is not reimbursable.) Tj
+T* () Tj
+T* (Section 5: Information Security and Confidentiality) Tj
+T* (5.1 Company Devices: All Northwind Labs laptops must have full-disk encryption and automatic) Tj
+T* (    screen lock enabled after 5 minutes of inactivity.) Tj
+T* (5.2 Password & MFA: Employees must use the company password manager and hardware/app MFA on) Tj
+T* (    all corporate accounts, including HRMS, GitHub, and email.) Tj
+T* (5.3 Data Handling: Customer data and employee records must never be stored on personal drives) Tj
+T* (    or shared with unauthorized third-party AI tools.) Tj
+T* () Tj
+T* (Section 6: Separation and Deactivation) Tj
+T* (6.1 Access Revocation: Upon resignation or termination, employee portal login and corporate) Tj
+T* (    accounts are deactivated on the final working day while historical HR records are retained.) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000002132 00000 n 
+0000002258 00000 n 
+0000004170 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+4296
+%%EOF

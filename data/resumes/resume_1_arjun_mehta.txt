@@ -1,0 +1,16 @@
+Arjun Mehta — Senior Software Engineer
+Email: arjun.mehta@example.com | Location: San Francisco, CA
+
+Summary:
+Full-stack engineer with 6 years of production experience shipping SaaS platforms.
+
+Experience:
+Lead Full-Stack Engineer, FinPulse (2022–Present)
+- Architected customer billing and analytics dashboards using TypeScript, Next.js, and React across 5+ production releases.
+- Built REST and GraphQL APIs in Node.js backed by PostgreSQL with row-level access controls.
+- Mentored 4 junior engineers through weekly architecture reviews and structured code pairing sessions.
+- Built an LLM-powered support triage assistant using the OpenAI API with structured JSON outputs.
+- Wrote 180+ automated unit and integration tests using Vitest and Playwright, cutting regression bugs by 45%.
+
+Software Engineer, CloudCraft (2020–2022)
+- Containerized microservices with Docker and deployed workloads to AWS ECS with Terraform.
